@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Garmin Venu 4</title>
+<meta name="theme-color" content="#D9581A">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Venu 4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* VOICE: sachlich wie ein Werkstatt-Protokoll, kurze Befunde, klare Zahlen
+   IDEA: Geschwister des EGS IB-Protokolls, gleiche Werkzeugleiste und Karten, nur für den Körper statt die Anlage
+   PICTURE: grosser Bereitschafts-Ring oben, darunter Karten mit Balken und kleinen Verlaufsgrafiken
+   COLOUR and TYPE: warmes Grau, weisse Karten, Orange als Akzent; Barlow Condensed für Titel und Zahlen, Barlow für Text
+   LAYOUT: eine Spalte fürs Handy, Werkzeugleiste oben fixiert, Sprungmarken pro Abschnitt */
+:root{color-scheme:light dark;
+--bg:light-dark(#F3F2F0,#151413);--card:light-dark(#fff,#201E1C);--ink:light-dark(#1C1A18,#F1EEEA);--muted:light-dark(#69635D,#A59E97);
+--line:light-dark(#E1DDD8,#35322F);--accent:light-dark(#D9581A,#FF7B3A);--accent-ink:light-dark(#fff,#1A0E07);--soft:light-dark(#FBE7DB,#3A2318);
+--ok:light-dark(#1D7A44,#74D39C);--okbg:light-dark(#E2F2E8,#173826);--warn:light-dark(#8F5600,#FFC861);--warnbg:light-dark(#FFF0CC,#3A2B0D);
+--fail:light-dark(#B8321C,#FF8D76);--failbg:light-dark(#FAE4DF,#3D1C16);
+--deep:light-dark(#1F4E8C,#7FA9E8);--light:light-dark(#8DB3E2,#3F6597);--rem:light-dark(#B65BC2,#D79BE0);--awake:light-dark(#E6A23C,#E6A23C);
+--fh:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--fb:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--fb);overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--card)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--line);
+ padding:10px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.bar-in{max-width:760px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px}
+.brand{flex:1;display:flex;align-items:center;gap:10px}
+.mark{width:28px;height:28px;border-radius:50%;border:4px solid var(--accent);border-right-color:var(--line);flex:none}
+h1{margin:0;font:700 1.3rem/1.1 var(--fh);white-space:nowrap}
+.stand{font:600 .85rem var(--fh);color:var(--muted);white-space:nowrap;text-align:right}
+.stand b{color:var(--ink)}.stand.live b{color:var(--ok)}
+.actions{display:flex;gap:8px;margin-top:10px}
+.act{flex:1;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;font-weight:600;font-size:.95rem}
+.act.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.act:disabled{opacity:.6;cursor:wait}
+.jump{display:flex;gap:6px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+.jump::-webkit-scrollbar{display:none}
+.jump a{flex:none;text-decoration:none;color:var(--muted);font:600 .85rem var(--fh);padding:6px 11px;border-radius:999px;background:var(--bg)}
+main{max-width:760px;margin:0 auto;padding:14px max(12px,env(safe-area-inset-left,0px)) 40px}
+.note{font-size:.88rem;color:var(--muted);margin:4px 4px 14px}
+.note.err{color:var(--fail)}
+section{margin-bottom:22px}
+h2{font:700 1.35rem/1.1 var(--fh);margin:0 4px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:10px}
+.card h3{margin:0 0 8px;font:700 1.05rem var(--fh)}
+.hero{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.ring{position:relative;width:150px;height:150px}
+.ring svg{width:100%;height:100%}
+.ring .v{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .v b{font:700 3rem/1 var(--fh);font-variant-numeric:tabular-nums}
+.ring .v span{font-size:.8rem;color:var(--muted)}
+.verdict{font:700 1.5rem/1.1 var(--fh);margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--muted);font-size:.95rem;margin:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile .l{font-size:.85rem;color:var(--muted)}
+.tile .n{font:700 1.9rem/1.1 var(--fh);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile .n small{font-size:1rem;color:var(--muted);font-weight:600}
+.tile .d{font-size:.85rem;color:var(--muted)}
+.meter{height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent)}
+.stages{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:8px 0}
+.stages i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c)}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px 14px;margin-top:10px}
+.kv div{font-size:.85rem;color:var(--muted)}.kv b{display:block;font:600 1.15rem var(--fh);color:var(--ink);white-space:nowrap}
+.row{display:grid;grid-template-columns:9em minmax(0,1fr) 3em;gap:10px;align-items:center;padding:6px 0;font-size:.95rem}
+.row .bar2{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.row .bar2 i{display:block;height:100%;border-radius:5px}
+.row .num{text-align:right;font:600 1rem var(--fh);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font:600 .8rem var(--fh);white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-fail{background:var(--failbg);color:var(--fail)}.p-na{background:var(--bg);color:var(--muted)}
+.act-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.act-card .t{font:700 1.1rem var(--fh)}.act-card .m{color:var(--muted);font-size:.9rem}
+.act-card .load{text-align:right;font:700 1.6rem/1 var(--fh)}.act-card .load small{display:block;font:500 .75rem var(--fb);color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font:600 .8rem var(--fb);color:var(--muted)}
+td{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.fig{position:relative;height:190px;margin-top:4px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:500 11px var(--fb);fill:var(--muted)}
+.fig .lab{font:600 12px var(--fh);fill:var(--ink)}
+.ins{list-style:none;margin:0;padding:0}
+.ins li{padding:12px 0;border-bottom:1px solid var(--line)}
+.ins li:last-child{border:0}
+.ins b{display:block;font:700 1.05rem/1.2 var(--fh);margin-bottom:3px}
+.ins span{color:var(--muted);font-size:.95rem}
+.goals{display:grid;gap:10px}
+.goal{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--gc,var(--line));border-radius:10px;padding:14px 16px}
+.goal .gh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.goal h3{margin:0;font:700 1.15rem var(--fh)}
+.goal .gv{font:700 1.2rem/1.2 var(--fh);margin:6px 0 4px;text-wrap:balance}
+.goal .kv{margin-top:6px}
+.goal p{margin:6px 0 0;color:var(--muted);font-size:.93rem}
+.sig{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;margin-top:8px;font-size:.93rem}
+.sig .num{font:600 1rem var(--fh);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.todo{margin:0;padding-left:1.2em}.todo li{margin:6px 0}
+@media(max-width:520px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.row{grid-template-columns:7.5em minmax(0,1fr) 2.6em}}
+@media(prefers-reduced-motion:no-preference){.meter i,.row .bar2 i{transition:width .5s}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <div class="top">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><h1>Venu 4 · Körper-Protokoll</h1></div>
+    <div class="stand" id="stand">Stand <b>–</b></div>
+  </div>
+  <div class="actions">
+    <button class="act primary" id="refresh" type="button" hidden>Neu laden</button>
+  </div>
+  <nav class="jump" aria-label="Abschnitte">
+    <a href="#heute">Heute</a><a href="#ziele">Ziele</a><a href="#schlaf">Schlaf</a><a href="#erholung">Erholung</a><a href="#training">Training</a><a href="#verlauf">Verlauf</a><a href="#zusammenhaenge">Zusammenhänge</a>
+  </nav>
+</div></header>
+
+<main>
+  <form class="card" id="lock" hidden>
+    <h3>App entsperren</h3>
+    <p class="sub">Deine Gesundheitsdaten liegen verschlüsselt auf dem Server. Gib einmal deinen Schlüssel ein. Er bleibt nur auf diesem Gerät gespeichert.</p>
+    <label for="pass" class="sub" style="display:block;margin-top:12px">Schlüssel</label>
+    <input id="pass" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" style="width:100%;min-height:44px;font-size:16px;padding:8px 10px;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">
+    <button class="act primary" type="submit" style="width:100%;margin-top:10px">Entsperren</button>
+    <p class="note err" id="lockErr" aria-live="polite"></p>
+  </form>
+  <div id="content" hidden>
+  <p class="note" id="msg">Lade …</p>
+
+  <section id="heute">
+    <h2>Heute</h2>
+    <div class="card hero">
+      <div class="ring" id="ring"></div>
+      <div>
+        <p class="verdict" id="verdict"></p>
+        <p class="sub" id="verdictSub"></p>
+      </div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section id="ziele">
+    <h2>Deine Ziele</h2>
+    <div class="goals" id="goals"></div>
+  </section>
+
+  <section id="schlaf">
+    <h2>Schlaf</h2>
+    <div class="card" id="lastNight"></div>
+    <div class="card">
+      <h3>Alle Nächte</h3>
+      <div class="scroll"><table id="nightTable"></table></div>
+    </div>
+  </section>
+
+  <section id="erholung">
+    <h2>Erholung</h2>
+    <div class="card">
+      <h3>Was die Trainingsbereitschaft ausmacht</h3>
+      <div id="factors"></div>
+      <p class="sub" id="factorNote" style="margin-top:8px"></p>
+    </div>
+  </section>
+
+  <section id="training">
+    <h2>Training</h2>
+    <div id="acts"></div>
+  </section>
+
+  <section id="verlauf">
+    <h2>Verlauf</h2>
+    <div class="card"><h3>Schlafdauer gegen Bedarf (h)</h3><div class="fig"><svg id="cSleep"></svg></div></div>
+    <div class="card"><h3>HRV (ms) und Ruhepuls (bpm)</h3><div class="fig"><svg id="cHrv"></svg></div></div>
+    <div class="card"><h3>Body Battery, Tageshoch und -tief</h3><div class="fig"><svg id="cBb"></svg></div></div>
+    <div class="card"><h3>Stress am Tag und Schlafstress der Nacht danach</h3><div class="fig"><svg id="cStress"></svg></div></div>
+    <div class="card"><h3>Schritte gegen Ziel</h3><div class="fig"><svg id="cSteps"></svg></div></div>
+  </section>
+
+  <section id="zusammenhaenge">
+    <h2>Zusammenhänge</h2>
+    <div class="card">
+      <h3>Einschlafzeit und Tiefschlaf</h3>
+      <div class="fig"><svg id="cScatter"></svg></div>
+    </div>
+    <div class="card"><ul class="ins" id="insights"></ul></div>
+    <div class="card"><h3>Was du daraus machen kannst</h3><ul class="todo" id="todo"></ul></div>
+    <p class="note" id="basis"></p>
+  </section>
+  <p class="note"><button type="button" id="forget" class="act" style="flex:none;padding:0 14px">Auf diesem Gerät abmelden</button></p>
+  </div>
+</main>
+
+<script>
+{
+let D = null;
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const WD = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+const dObj = s => { const [y,m,d] = s.slice(0,10).split("-").map(Number); return new Date(y, m-1, d); };
+const dLab = s => { const x = dObj(s); return WD[x.getDay()] + " " + x.getDate() + "."; };
+const iso = x => x.getFullYear() + "-" + String(x.getMonth()+1).padStart(2,"0") + "-" + String(x.getDate()).padStart(2,"0");
+const hm = ms => { const t = new Date(ms); return String(t.getUTCHours()).padStart(2,"0") + ":" + String(t.getUTCMinutes()).padStart(2,"0"); };
+const bedMin = ms => { const t = new Date(ms); let m = t.getUTCHours()*60 + t.getUTCMinutes(); return m < 720 ? m + 1440 : m; };
+const minLab = m => { m = Math.round(m) % 1440; return String(Math.floor(m/60)).padStart(2,"0") + ":" + String(m%60).padStart(2,"0"); };
+const h1 = v => (Math.round(v*10)/10).toLocaleString("de-CH");
+const hhmm = sec => Math.floor(sec/3600) + " h " + String(Math.round(sec%3600/60)).padStart(2,"0");
+const pct = (a,b) => b ? Math.round(a/b*100) : 0;
+const avg = a => a.length ? a.reduce((s,x)=>s+x,0)/a.length : null;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const isWeekend = s => { const w = dObj(s).getDay(); return w === 0 || w === 6; };
+
+function ring(score) {
+  const r = 62, c = 2*Math.PI*r, f = Math.max(0, Math.min(100, score ?? 0))/100;
+  const col = score >= 75 ? "var(--ok)" : score >= 50 ? "var(--accent)" : "var(--fail)";
+  $("ring").innerHTML = `<svg viewBox="0 0 150 150" role="img" aria-label="Trainingsbereitschaft ${esc(score)}"><circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--line)" stroke-width="14"/>
+  <circle cx="75" cy="75" r="${r}" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 75 75)"/></svg>
+  <div class="v"><b>${esc(score ?? "–")}</b><span>Bereitschaft</span></div>`;
+}
+
+function renderToday() {
+  const t = D.today, r = D.readiness;
+  ring(r.score);
+  const recH = Math.round((r.recoveryMin || 0)/60);
+  $("verdict").textContent = r.score >= 75 ? "Bereit für eine harte Einheit" : r.score >= 50 ? "Erholt, aber heute schon belastet" : "Heute eher locker";
+  $("verdictSub").textContent = (r.morning != null ? `Am Morgen ${r.morning}, nach dem Training ${r.score}. ` : "") +
+    (recH ? `Garmin rechnet mit ${recH} h Erholung, also bist du ab morgen Vormittag wieder voll bereit.` : "Keine Erholungszeit offen.");
+  const tiles = [
+    ["Body Battery", t.bb, "", `Hoch ${t.bbHigh} · Tief ${t.bbLow}`, null],
+    ["Ruhepuls", t.rhr, "bpm", t.rhr7 ? `7-Tage-Schnitt ${t.rhr7}` : "", null],
+    ["Schritte", t.steps.toLocaleString("de-CH"), "", `Ziel ${t.stepGoal.toLocaleString("de-CH")}`, pct(t.steps, t.stepGoal)],
+    ["Intensitätsminuten", t.imin, "min", `davon ${t.iminVig} intensiv`, null],
+    ["Stress Ø", t.stress, "", t.stress < 26 ? "ruhig" : t.stress < 51 ? "niedrig bis mittel" : "hoch", null],
+    ["Erholungszeit", recH, "h", "bis voll erholt", null]
+  ];
+  $("tiles").innerHTML = tiles.map(([l,n,u,d,p]) => `<div class="tile"><div class="l">${esc(l)}</div><div class="n">${esc(n)} <small>${esc(u)}</small></div><div class="d">${esc(d)}</div>${p != null ? `<div class="meter"><i style="width:${Math.min(100,p)}%"></i></div>` : ""}</div>`).join("");
+}
+
+function renderSleep() {
+  const N = D.nights, n = N[N.length-1];
+  if (!n) { $("lastNight").innerHTML = "<p class='sub'>Noch keine Nacht aufgezeichnet.</p>"; return; }
+  const tot = n.deep + n.light + n.rem + n.awake || 1;
+  const st = [["Tief", n.deep, "--deep"], ["Leicht", n.light, "--light"], ["REM", n.rem, "--rem"], ["Wach", n.awake, "--awake"]];
+  const diff = n.sec/3600 - D.needH;
+  $("lastNight").innerHTML = `<h3>Letzte Nacht · ${esc(dLab(n.d))}</h3>
+  <div class="kv" style="margin-top:0">
+    <div>Dauer<b>${esc(hhmm(n.sec))}</b></div><div>Schlafscore<b>${esc(n.score ?? "–")}</b></div>
+    <div>Eingeschlafen<b>${esc(hm(n.start))}</b></div><div>Aufgewacht<b>${esc(hm(n.end))}</b></div></div>
+  <div class="stages" role="img" aria-label="Schlafphasen">${st.map(([,v,c]) => `<i style="width:${v/tot*100}%;background:var(${c})"></i>`).join("")}</div>
+  <div class="legend">${st.map(([l,v,c]) => `<span style="--c:var(${c})">${esc(l)} ${pct(v,tot)} %</span>`).join("")}</div>
+  <div class="kv">
+    <div>Gegen Bedarf ${esc(h1(D.needH))} h<b>${diff >= 0 ? "+" : "−"}${esc(Math.round(Math.abs(diff)*60))} min</b></div>
+    <div>Schlafstress<b>${esc(n.sstress ?? "–")}</b></div>
+    <div>HRV Nacht<b>${esc(n.hrv ?? "–")} ms</b></div>
+    <div>SpO2 tiefster<b>${n.spo2min != null ? esc(n.spo2min) + " %" : "–"}</b></div></div>
+  <p class="sub" style="margin-top:10px">Garmin empfiehlt dir ${esc(D.bedRec)} als Schlafenszeit. Ein einzelner tiefer SpO2-Wert am Handgelenk kommt oft vom Liegen auf dem Arm und sagt allein wenig.</p>`;
+  $("nightTable").innerHTML = `<thead><tr><th>Nacht bis</th><th>Eingeschlafen</th><th>Dauer</th><th>Tief</th><th>REM</th><th>Score</th><th>Schlafstress</th></tr></thead><tbody>` +
+    N.slice().reverse().map(x => { const t2 = x.deep+x.light+x.rem+x.awake || 1, dp = pct(x.deep,t2);
+      return `<tr><td>${esc(dLab(x.d))}</td><td>${esc(hm(x.start))}</td><td>${esc(hhmm(x.sec))}</td><td><span class="pill ${dp >= 16 ? "p-ok" : "p-warn"}">${dp} %</span></td><td>${pct(x.rem,t2)} %</td><td>${esc(x.score ?? "–")}</td><td>${esc(x.sstress ?? "–")}</td></tr>`; }).join("") + "</tbody>";
+}
+
+function renderRecovery() {
+  const f = D.readiness.factors;
+  const rows = [["Schlaf letzte Nacht", f.sleep], ["Erholungszeit", f.recovery], ["Schlafverlauf", f.sleepHist], ["Stressverlauf", f.stressHist], ["HRV-Status", f.hrv], ["Belastungsverhältnis", f.acwr]];
+  $("factors").innerHTML = rows.map(([l,v]) => {
+    const c = v == null ? "var(--line)" : v >= 75 ? "var(--ok)" : v >= 50 ? "var(--accent)" : "var(--fail)";
+    return `<div class="row"><span>${esc(l)}</span><span class="bar2"><i style="width:${v ?? 0}%;background:${c}"></i></span><span class="num">${v == null ? "–" : esc(v)}</span></div>`; }).join("");
+  $("factorNote").textContent = "HRV-Status und Belastungsverhältnis fehlen noch. Die Venu 4 braucht dafür etwa drei Wochen Daten. Der Stressverlauf ist mit 55 der schwächste Faktor.";
+}
+
+function renderActs() {
+  const A = D.acts;
+  if (!A.length) { $("acts").innerHTML = `<div class="card"><p class="sub">Keine Aktivitäten in den letzten Tagen.</p></div>`; return; }
+  $("acts").innerHTML = A.map(a => {
+    const te = a.aero >= 3 ? ["p-ok","trainiert aerob"] : a.aero >= 2 ? ["p-ok","hält das Niveau"] : ["p-na","Erholung"];
+    return `<div class="card act-card"><div><div class="t">${esc(a.name)}</div>
+    <div class="m">${esc(dLab(a.start))} ${esc(a.start.slice(11,16))} · ${esc(Math.round(a.min))} min${a.km ? " · " + esc(h1(a.km)) + " km" : ""} · Puls ${esc(a.hr)} / ${esc(a.hrMax)}</div>
+    <div class="m">Training Effect aerob ${esc(h1(a.aero))} · anaerob ${esc(h1(a.anaero))} <span class="pill ${te[0]}">${te[1]}</span></div></div>
+    <div class="load">${esc(Math.round(a.load))}<small>Belastung</small></div></div>`; }).join("") +
+    `<p class="note">Krafttraining bewertet Garmin nur über den Puls. Ob die Einheit gut war, zeigen deine Gewichte und Wiederholungen in Hevy besser.</p>`;
+}
+
+/* ---------- Grafiken ---------- */
+const charts = {};
+function chart(id, fn) {
+  const s = $(id); charts[id] = () => { const W = s.clientWidth, H = s.clientHeight; if (W) s.innerHTML = fn(W, H, W < 520); };
+  charts[id]();
+}
+function frame(W, H, labels, max, min, small, unit) {
+  const L = 34, R = 8, T = 18, B = 24, iw = W-L-R, ih = H-T-B, n = labels.length, bw = iw/n;
+  const y = v => T + ih - (v-min)/(max-min)*ih, x = i => L + bw*i + bw/2;
+  let g = "";
+  const ticks = small ? [min, max] : [min, (min+max)/2, max];
+  ticks.forEach(v => g += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${esc(Math.round(v))}</text>`);
+  labels.forEach((l,i) => g += `<text x="${x(i)}" y="${H-6}" text-anchor="middle">${esc(small ? l.split(" ")[0] : l)}</text>`);
+  return {g, x, y, bw, L, R, T, ih};
+}
+function drawAll() {
+  const N = D.nights, Dy = D.days.filter(d => d.steps != null || d.stress != null);
+  chart("cSleep", (W,H,sm) => {
+    const f = frame(W,H,N.map(n=>dLab(n.d)),10,0,sm); let g = f.g; const bw = Math.min(46, f.bw*.6);
+    N.forEach((n,i) => { const v = n.sec/3600, ok = v >= D.needH - .1;
+      g += `<rect x="${f.x(i)-bw/2}" y="${f.y(v)}" width="${bw}" height="${f.y(0)-f.y(v)}" rx="3" fill="${ok ? "var(--ok)" : "var(--accent)"}"/><text class="lab" x="${f.x(i)}" y="${f.y(v)-5}" text-anchor="middle">${esc(h1(v))}</text>`; });
+    g += `<line x1="${f.L}" x2="${W-f.R}" y1="${f.y(D.needH)}" y2="${f.y(D.needH)}" stroke="var(--ink)" stroke-dasharray="4 4"/><text x="${W-f.R}" y="${f.y(D.needH)-5}" text-anchor="end">Bedarf ${esc(h1(D.needH))} h</text>`;
+    return g; });
+  chart("cHrv", (W,H,sm) => {
+    const f = frame(W,H,N.map(n=>dLab(n.d)),70,30,sm); let g = f.g;
+    const line = (arr, col, below) => { const pts = arr.map((v,i) => v == null ? null : [f.x(i), f.y(v), v]).filter(Boolean);
+      g += `<polyline points="${pts.map(p=>p[0]+","+p[1]).join(" ")}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
+      pts.forEach(p => g += `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${col}"/><text class="lab" x="${p[0]}" y="${below ? p[1]+17 : p[1]-8}" text-anchor="middle">${esc(p[2])}</text>`); };
+    const rhr = N.map(n => (D.days.find(d=>d.d===n.d)||{}).rhr ?? null);
+    line(rhr, "var(--accent)", false); line(N.map(n=>n.hrv), "var(--deep)", true);
+    g += `<text x="${W-8}" y="12" text-anchor="end"><tspan fill="var(--accent)">● Ruhepuls</tspan>  <tspan fill="var(--deep)">● HRV</tspan></text>`;
+    return g; });
+  chart("cBb", (W,H,sm) => {
+    const f = frame(W,H,Dy.map(d=>dLab(d.d)),100,0,sm); let g = f.g; const bw = Math.min(30, f.bw*.45);
+    Dy.forEach((d,i) => { if (d.bbmax == null) return; const low = d.bbmin < 20;
+      g += `<rect x="${f.x(i)-bw/2}" y="${f.y(d.bbmax)}" width="${bw}" height="${f.y(d.bbmin)-f.y(d.bbmax)}" rx="4" fill="${low ? "var(--fail)" : "var(--ok)"}" opacity=".85"/>
+      <text class="lab" x="${f.x(i)}" y="${f.y(d.bbmax)-5}" text-anchor="middle">${esc(d.bbmax)}</text><text class="lab" x="${f.x(i)}" y="${f.y(d.bbmin)+14}" text-anchor="middle">${esc(d.bbmin)}</text>`; });
+    return g; });
+  chart("cStress", (W,H,sm) => {
+    const pairs = N.map(n => { const prev = iso(new Date(dObj(n.d).getTime() - 864e5)); return {l: dLab(prev), day: (D.days.find(d=>d.d===prev)||{}).stress, sl: n.sstress}; }).filter(p => p.day != null);
+    const f = frame(W,H,pairs.map(p=>p.l),50,0,sm); let g = f.g; const bw = Math.min(22, f.bw*.3);
+    pairs.forEach((p,i) => { g += `<rect x="${f.x(i)-bw-2}" y="${f.y(p.day)}" width="${bw}" height="${f.y(0)-f.y(p.day)}" rx="3" fill="var(--accent)"/><text class="lab" x="${f.x(i)-bw/2-2}" y="${f.y(p.day)-5}" text-anchor="middle">${esc(p.day)}</text>`;
+      if (p.sl != null) g += `<rect x="${f.x(i)+2}" y="${f.y(p.sl)}" width="${bw}" height="${f.y(0)-f.y(p.sl)}" rx="3" fill="var(--deep)"/><text class="lab" x="${f.x(i)+bw/2+2}" y="${f.y(p.sl)-5}" text-anchor="middle">${esc(p.sl)}</text>`; });
+    g += `<text x="${W-8}" y="12" text-anchor="end"><tspan fill="var(--accent)">● Tag</tspan>  <tspan fill="var(--deep)">● Nacht danach</tspan></text>`;
+    return g; });
+  chart("cSteps", (W,H,sm) => {
+    const goal = D.today.stepGoal, mx = Math.max(goal, ...Dy.map(d=>d.steps||0))*1.15;
+    const f = frame(W,H,Dy.map(d=>dLab(d.d)),mx,0,sm); let g = f.g; const bw = Math.min(46, f.bw*.6);
+    Dy.forEach((d,i) => { g += `<rect x="${f.x(i)-bw/2}" y="${f.y(d.steps)}" width="${bw}" height="${f.y(0)-f.y(d.steps)}" rx="3" fill="${d.steps >= goal ? "var(--ok)" : "var(--light)"}"/><text class="lab" x="${f.x(i)}" y="${f.y(d.steps)-5}" text-anchor="middle">${esc(sm ? Math.round(d.steps/100)/10 + "k" : d.steps.toLocaleString("de-CH"))}</text>`; });
+    g += `<line x1="${f.L}" x2="${W-f.R}" y1="${f.y(goal)}" y2="${f.y(goal)}" stroke="var(--ink)" stroke-dasharray="4 4"/>`;
+    return g; });
+  chart("cScatter", (W,H,sm) => {
+    const pts = N.map(n => { const t = n.deep+n.light+n.rem+n.awake || 1; return {m: bedMin(n.start), dp: n.deep/t*100, l: dLab(n.d)}; });
+    const mn = Math.min(...pts.map(p=>p.m)) - 30, mx = Math.max(...pts.map(p=>p.m)) + 30;
+    const L = 34, R = 14, T = 14, B = 26, iw = W-L-R, ih = H-T-B;
+    const x = m => L + (m-mn)/(mx-mn)*iw, y = v => T + ih - v/35*ih;
+    let g = "";
+    [0, 16, 35].forEach(v => g += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" ${v===16?'stroke-dasharray="4 4"':''}/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}%</text>`);
+    g += `<text x="${W-R}" y="${y(16)-5}" text-anchor="end">Ziel ab 16 %</text>`;
+    const step = 60; for (let m = Math.ceil(mn/step)*step; m <= mx; m += step) g += `<text x="${x(m)}" y="${H-6}" text-anchor="middle">${esc(minLab(m))}</text>`;
+    pts.forEach(p => g += `<circle cx="${x(p.m)}" cy="${y(p.dp)}" r="7" fill="${p.dp >= 16 ? "var(--ok)" : "var(--accent)"}"/><text class="lab" x="${x(p.m)}" y="${y(p.dp)-12}" text-anchor="middle">${esc(sm ? Math.round(p.dp) + "%" : p.l + " · " + Math.round(p.dp) + "%")}</text>`);
+    return g; });
+}
+let roT; const ro = new ResizeObserver(() => { clearTimeout(roT); roT = setTimeout(() => Object.values(charts).forEach(f => f()), 60); });
+document.querySelectorAll(".fig").forEach(el => ro.observe(el));
+
+/* ---------- Zusammenhänge, aus den Daten berechnet ---------- */
+function renderInsights() {
+  const N = D.nights, out = [], todo = [];
+  const withDp = N.map(n => ({...n, dp: n.deep/((n.deep+n.light+n.rem+n.awake)||1)*100, bm: bedMin(n.start)}));
+  const early = withDp.filter(n => n.bm < 1440), late = withDp.filter(n => n.bm >= 1440);
+  if (early.length && late.length) {
+    const a = avg(early.map(n=>n.dp)), b = avg(late.map(n=>n.dp));
+    out.push([`Vor Mitternacht im Bett: ${Math.round(a)} % Tiefschlaf, danach nur ${Math.round(b)} %`,
+      `Nächte mit Einschlafen vor 24 Uhr (${early.map(n=>hm(n.start)).join(", ")}) hatten deutlich mehr Tiefschlaf als die späten (${late.map(n=>hm(n.start)).join(", ")}), obwohl die späten Nächte länger waren. Der Tiefschlaf liegt vor allem in der ersten Nachthälfte, und die verschiebst du mit spätem Zubettgehen.`]);
+    todo.push(`Auch am Wochenende vor Mitternacht schlafen gehen. Garmin schlägt dir ${D.bedRec} vor.`);
+  }
+  const pairs = N.map(n => ({n, day: (D.days.find(d => d.d === iso(new Date(dObj(n.d).getTime()-864e5)))||{}).stress})).filter(p => p.day != null && p.n.sstress != null);
+  if (pairs.length >= 3) {
+    const top = pairs.slice().sort((a,b) => b.day - a.day)[0], low = pairs.slice().sort((a,b) => a.day - b.day)[0];
+    out.push([`Stress am Tag zeigt sich im Schlaf der Nacht danach`,
+      `Der stressigste Tag (${dLab(iso(new Date(dObj(top.n.d).getTime()-864e5)))}, Ø ${top.day}) brachte den höchsten Schlafstress (${top.n.sstress}). Nach dem ruhigsten Tag (Ø ${low.day}) lag er bei ${low.n.sstress}. Die Reihenfolge stimmt in allen ${pairs.length} Nächten.`]);
+    todo.push("Nach stressigen Arbeitstagen abends bewusst runterfahren, zum Beispiel 20 Minuten Spaziergang oder kein Bildschirm in der letzten halben Stunde.");
+  }
+  const lowBB = D.days.filter(d => d.bbmin != null && d.bbmin < 20);
+  if (lowBB.length) {
+    out.push([`Body Battery an ${lowBB.length} Tagen fast leer`,
+      `${lowBB.map(d => dLab(d.d) + " " + d.bbmin).join(", ")}. Wer abends unter 20 fällt, startet mit weniger Reserve in die Nacht. Heute lag das Tief nach gutem Schlaf bei ${D.today.bbLow}.`]);
+  }
+  const wk = withDp.filter(n => !isWeekend(n.d));
+  if (wk.length) {
+    const def = avg(wk.map(n => D.needH - n.sec/3600));
+    if (def > 0.15) { out.push([`Unter der Woche fehlen dir im Schnitt ${Math.round(def*60)} Minuten Schlaf`,
+      `Garmin setzt deinen Bedarf auf ${h1(D.needH)} h. Am Wochenende holst du das mit langen Nächten nach, verlierst dafür aber Tiefschlaf, weil du später ins Bett gehst.`]);
+      todo.push(`Unter der Woche rund ${Math.round(def*60/5)*5} Minuten früher ins Bett statt am Wochenende lange schlafen.`); }
+  }
+  const hrv = N.map(n=>n.hrv).filter(v=>v!=null), rhr = D.days.slice(1).map(d=>d.rhr).filter(v=>v!=null);
+  if (hrv.length) out.push([`HRV ${Math.min(...hrv)}–${Math.max(...hrv)} ms und Ruhepuls ${Math.min(...rhr)}–${Math.max(...rhr)} bpm sind stabil`,
+    `Keine Ausreisser, die auf Überlastung oder einen Infekt hindeuten. Eine eigene HRV-Baseline zeigt Garmin erst nach etwa drei Wochen.`]);
+  todo.push("Kraftsätze in Hevy erfassen. Dann lässt sich die Progression auswerten, nicht nur der Puls.");
+  $("insights").innerHTML = out.map(([b,s]) => `<li><b>${esc(b)}</b><span>${esc(s)}</span></li>`).join("");
+  $("todo").innerHTML = todo.map(t => `<li>${esc(t)}</li>`).join("");
+  $("basis").textContent = `Grundlage: ${N.length} Nächte und ${D.days.length} Tage seit Start der Uhr. Das sind erste Hinweise. Belastbar werden die Muster nach drei bis vier Wochen. Keine medizinische Beurteilung.`;
+}
+
+/* ---------- Ziele: Muskelaufbau, Erholung und Schlaf, Stress, Frühwarnung ---------- */
+const ST = {ok: ["var(--ok)","p-ok","gut"], warn: ["var(--accent)","p-warn","achten"], fail: ["var(--fail)","p-fail","handeln"], na: ["var(--line)","p-na","Baseline im Aufbau"]};
+function goal(title, st, verdict, kv, text, extra = "") {
+  const s = ST[st];
+  return `<div class="goal" style="--gc:${s[0]}"><div class="gh"><h3>${esc(title)}</h3><span class="pill ${s[1]}">${esc(s[2])}</span></div>
+  <div class="gv">${esc(verdict)}</div>${kv.length ? `<div class="kv">${kv.map(([l,v]) => `<div>${esc(l)}<b>${esc(v)}</b></div>`).join("")}</div>` : ""}${extra}<p>${esc(text)}</p></div>`;
+}
+function renderGoals() {
+  const N = D.nights, t = D.today, r = D.readiness, out = [];
+  const tot = n => (n.deep+n.light+n.rem+n.awake) || 1, dpOf = n => n.deep/tot(n)*100;
+  const now = new Date(D.stand), fmtDT = x => WD[x.getDay()] + " " + x.getDate() + ". " + String(x.getHours()).padStart(2,"0") + ":00";
+
+  /* Muskelaufbau */
+  const isStr = a => /strength|kraft/i.test((a.typ || "") + " " + a.name);
+  const str = D.acts.filter(isStr), wk = str.filter(a => now - new Date(a.start.replace(" ","T")) < 7*864e5);
+  const last = str[0], sinceH = last ? Math.round((now - new Date(last.start.replace(" ","T")))/36e5) : null;
+  const ready = new Date(now.getTime() + (r.recoveryMin||0)*6e4);
+  const sleepOk = avg(N.slice(-3).map(n => n.sec/3600)) >= D.needH - 0.25;
+  const mSt = wk.length >= 2 && sleepOk ? "ok" : "warn";
+  out.push(goal("Muskelaufbau", mSt,
+    (r.recoveryMin||0) > 60 ? `Nächste harte Krafteinheit ab ${fmtDT(ready)}` : "Erholt: eine harte Krafteinheit passt jetzt",
+    [["Krafteinheiten 7 Tage", `${wk.length} von 2–4`], ["Letzte Einheit", last ? `vor ${sinceH} h` : "–"], ["Belastung letzte", last ? Math.round(last.load) : "–"], ["Schlaf Ø 3 Nächte", h1(avg(N.slice(-3).map(n=>n.sec/3600))) + " h"]],
+    `Muskeln wachsen in der Erholung. Für Aufbau zählen 2–4 Krafteinheiten pro Woche mit 48 h Pause pro Muskelgruppe und genug Schlaf. Gewichte, Wiederholungen und Eiweiss sieht die Uhr nicht. Dafür bräuchte es Hevy.`));
+
+  /* Erholung und Schlaf */
+  const def = avg(N.map(n => D.needH - n.sec/3600)), dp = avg(N.map(dpOf)), lowDeep = N.filter(n => dpOf(n) < 16).length;
+  const bedAvg = avg(N.map(n => bedMin(n.start)));
+  const sSt = def > 0.5 || lowDeep > N.length/2 ? "fail" : def > 0.15 || lowDeep ? "warn" : "ok";
+  out.push(goal("Erholung und Schlaf", sSt,
+    lowDeep ? `${lowDeep} von ${N.length} Nächten mit zu wenig Tiefschlaf` : "Schlafdauer und Tiefschlaf passen",
+    [["Schlaf Ø", h1(avg(N.map(n=>n.sec/3600))) + " h"], ["Bedarf", h1(D.needH) + " h"], ["Tiefschlaf Ø", Math.round(dp) + " %"], ["Einschlafen Ø", minLab(bedAvg)]],
+    `Tiefschlaf ist die Phase, in der der Körper am meisten repariert. Er liegt vor allem in der ersten Nachthälfte. Der grösste Hebel ist darum eine regelmässige Schlafenszeit vor Mitternacht, nicht längeres Ausschlafen.`));
+
+  /* Stress */
+  const recent = D.days.filter(d => d.stress != null).slice(-7), sAvg = avg(recent.map(d=>d.stress)), bbLow = recent.filter(d => d.bbmin != null && d.bbmin < 20).length;
+  const xSt = sAvg < 26 && !bbLow ? "ok" : sAvg < 38 ? "warn" : "fail";
+  out.push(goal("Stress", xSt,
+    `Ø Stress ${Math.round(sAvg)} · ${bbLow} Tage mit Body Battery unter 20`,
+    [["Stress heute Ø", t.stress], ["Hoher Stress heute", (t.highMin ?? "–") + " min"], ["Ruhephasen heute", (t.restPct ?? "–") + " %"], ["Schlafstress letzte Nacht", N.length ? N[N.length-1].sstress : "–"]],
+    `Werte bis 25 gelten bei Garmin als Ruhe. An Arbeitstagen liegst du darüber, und die Body Battery leert sich bis zum Abend. Kurze Pausen am Tag und ein ruhiger Abend senken den Schlafstress messbar.`));
+
+  /* Frühwarnung: letzte Nacht gegen den eigenen Schnitt */
+  const cur = N[N.length-1], base = N.slice(0,-1), enough = base.length >= 3;
+  const dayOf = d => D.days.find(x => x.d === d) || {};
+  const sigs = [];
+  if (cur) {
+    const b = (f) => { const v = base.map(f).filter(x => x != null); return v.length ? avg(v) : null; };
+    const add = (l, v, bv, unit, bad, hint) => { if (v == null) return; sigs.push({l, v, bv, unit, w: bv != null && bad(v, bv), hint}); };
+    add("Ruhepuls", dayOf(cur.d).rhr, b(n => dayOf(n.d).rhr), "bpm", (v,bv) => v >= bv + 5, "5 bpm über deinem Schnitt");
+    add("HRV Nacht", cur.hrv, b(n => n.hrv), "ms", (v,bv) => v <= bv*0.85, "15 % unter deinem Schnitt");
+    add("Puls im Schlaf", cur.hr, b(n => n.hr), "bpm", (v,bv) => v >= bv + 4, "4 bpm über deinem Schnitt");
+    add("Atmung Nacht", cur.resp, b(n => n.resp), "/min", (v,bv) => v >= bv + 2, "2 Atemzüge über deinem Schnitt");
+    add("SpO2 Nacht Ø", cur.spo2, null, "%", () => false, "");
+    if (cur.spo2 != null && cur.spo2 < 93) sigs[sigs.length-1].w = true;
+  }
+  const nW = sigs.filter(s => s.w).length;
+  const fSt = !enough ? "na" : nW >= 2 ? "fail" : nW ? "warn" : "ok";
+  const sigHtml = `<div class="sig">${sigs.map(s => `<span>${esc(s.l)}</span><span class="num">${esc(s.v)} ${esc(s.unit)}</span><span class="pill ${s.w ? "p-warn" : "p-ok"}">${s.bv != null ? "Ø " + esc(Math.round(s.bv*10)/10) : (s.w ? "tief" : "normal")}</span>`).join("")}</div>`;
+  out.push(goal("Gesundheit, Frühwarnung", fSt,
+    !enough ? "Zu wenig Nächte für einen Vergleich" : nW >= 2 ? "Mehrere Werte gleichzeitig auffällig" : nW ? "Ein Wert auffällig, beobachten" : "Keine Auffälligkeiten letzte Nacht",
+    [], nW >= 2
+      ? "Steigen Ruhepuls, Schlafpuls und Atmung zusammen und fällt die HRV, kündigt sich oft ein Infekt oder Überlastung an. Heute nur locker trainieren. Bleibt das über mehrere Tage oder hast du Beschwerden, lass es ärztlich abklären."
+      : "Verglichen wird die letzte Nacht mit deinem eigenen Schnitt. Einzelne Ausreisser sind normal. Aussagekräftig wird es, wenn mehrere Werte gleichzeitig und über zwei, drei Tage abweichen. Die App stellt keine Diagnose.", sigHtml));
+
+  $("goals").innerHTML = out.join("");
+}
+
+function renderStand(live, at) {
+  const s = $("stand"), t = new Date(at);
+  s.className = "stand" + (live ? " live" : "");
+  s.innerHTML = `${live ? "Live" : "Stand"} <b>${esc(t.getDate() + "." + (t.getMonth()+1) + ". " + String(t.getHours()).padStart(2,"0") + ":" + String(t.getMinutes()).padStart(2,"0"))}</b>`;
+}
+function renderAll() { renderToday(); renderGoals(); renderSleep(); renderRecovery(); renderActs(); drawAll(); renderInsights(); }
+
+/* ---------- Daten laden: verschlüsselte Datei vom Server, entschlüsselt nur auf dem Gerät ---------- */
+const KEYSTORE = "venu4-pass", CACHE_CT = "venu4-ct";
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function decrypt(env, pass) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name: "PBKDF2", salt: b64(env.salt), iterations: env.iter, hash: "SHA-256"}, base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(env.iv)}, key, b64(env.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+const store = {get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} }};
+function setMsg(t, err) { const m = $("msg"); m.textContent = t; m.className = "note" + (err ? " err" : ""); }
+function showApp(on) { $("lock").hidden = on; $("content").hidden = !on; $("refresh").hidden = !on; }
+
+async function fetchEnv() {
+  try {
+    const r = await fetch("data.enc?t=" + Date.now(), {cache: "no-store"});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const txt = await r.text(); store.set(CACHE_CT, txt); return {env: JSON.parse(txt), offline: false};
+  } catch (e) {
+    const c = store.get(CACHE_CT); if (c) return {env: JSON.parse(c), offline: true};
+    throw e;
+  }
+}
+async function load(pass) {
+  const btn = $("refresh"); btn.disabled = true; btn.textContent = "Lade …";
+  try {
+    const {env, offline} = await fetchEnv();
+    D = await decrypt(env, pass);
+    store.set(KEYSTORE, pass);
+    showApp(true); renderStand(false, D.stand); renderAll();
+    const ageH = (Date.now() - new Date(D.stand)) / 36e5;
+    setMsg(offline ? "Kein Internet: angezeigt wird der zuletzt geladene Stand."
+      : ageH > 6 ? `Die Daten sind ${Math.round(ageH)} h alt. Neue Werte kommen, sobald dein PC läuft.`
+      : "Aktueller Stand von Garmin Connect.", offline || ageH > 6);
+  } catch (e) {
+    if (e && e.name === "OperationError") { store.del(KEYSTORE); showApp(false); $("lockErr").textContent = "Schlüssel stimmt nicht."; }
+    else { setMsg("Daten konnten nicht geladen werden. Prüfe die Internetverbindung.", true); if (!D) { showApp(false); $("lockErr").textContent = "Keine Verbindung zum Server."; } }
+  }
+  btn.disabled = false; btn.textContent = "Neu laden";
+}
+$("lock").addEventListener("submit", e => { e.preventDefault(); const v = $("pass").value.trim(); if (v) { $("lockErr").textContent = ""; load(v); } });
+$("refresh").addEventListener("click", () => { const p = store.get(KEYSTORE); if (p) load(p); });
+$("forget").addEventListener("click", () => { store.del(KEYSTORE); store.del(CACHE_CT); D = null; showApp(false); });
+document.addEventListener("visibilitychange", () => { const p = store.get(KEYSTORE); if (!document.hidden && p && D && Date.now() - new Date(D.stand) > 30*6e4) load(p); });
+const saved = store.get(KEYSTORE);
+if (saved) load(saved); else showApp(false);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>

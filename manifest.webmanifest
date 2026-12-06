@@ -1,0 +1,17 @@
+{
+  "name": "Venu 4 · Körper-Protokoll",
+  "short_name": "Venu 4",
+  "description": "Garmin-Daten: Schlaf, Erholung, Stress, Training",
+  "lang": "de-CH",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3F2F0",
+  "theme_color": "#D9581A",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -113,6 +113,14 @@ td{font-variant-numeric:tabular-nums}
 .sig{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;margin-top:8px;font-size:.93rem}
 .sig .num{font:600 1rem var(--fh);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .todo{margin:0;padding-left:1.2em}.todo li{margin:6px 0}
+.kr-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.kr-head h3{margin:0}
+.kr-ex{margin-top:10px}.kr-ex summary{cursor:pointer;font:600 .95rem var(--fh);color:var(--muted);min-height:32px}
+.kr-u{padding:10px 0;border-bottom:1px solid var(--line)}.kr-u:last-child{border:0}
+.kr-uh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;font:600 1rem var(--fh)}
+.kr-s{display:flex;flex-wrap:wrap;gap:4px 6px;margin:5px 0}
+.kr-s span{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:.9rem;background:var(--bg);border-radius:6px;padding:2px 7px}
+.kr-u .n{color:var(--muted);font-size:.88rem}
 @media(max-width:520px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.row{grid-template-columns:7.5em minmax(0,1fr) 2.6em}}
 @media(prefers-reduced-motion:no-preference){.meter i,.row .bar2 i{transition:width .5s}}
 </style>
@@ -180,6 +188,7 @@ td{font-variant-numeric:tabular-nums}
 
   <section id="training">
     <h2>Training</h2>
+    <div id="kraft"></div>
     <div id="acts"></div>
   </section>
 
@@ -292,7 +301,32 @@ function renderActs() {
     <div class="m">${esc(dLab(a.start))} ${esc(a.start.slice(11,16))} · ${esc(Math.round(a.min))} min${a.km ? " · " + esc(h1(a.km)) + " km" : ""} · Puls ${esc(a.hr)} / ${esc(a.hrMax)}</div>
     <div class="m">Training Effect aerob ${esc(h1(a.aero))} · anaerob ${esc(h1(a.anaero))} <span class="pill ${te[0]}">${te[1]}</span></div></div>
     <div class="load">${esc(Math.round(a.load))}<small>Belastung</small></div></div>`; }).join("") +
-    `<p class="note">Krafttraining bewertet Garmin nur über den Puls. Ob die Einheit gut war, zeigen deine Gewichte und Wiederholungen in Hevy besser.</p>`;
+    `<p class="note">Der Training Effect von Garmin beruht auf dem Puls. Für Krafttraining zählt die Auswertung der Sätze oben.</p>`;
+}
+
+function renderKraft() {
+  const K = D.kraft || [];
+  if (!K.length) { $("kraft").innerHTML = `<div class="card"><h3>Krafttraining</h3><p class="sub">Keine Krafteinheit in den letzten 7 Tagen. Trag nach dem Training in Garmin Connect Übung, Gewicht und Wiederholungen ein, dann erscheint hier die Auswertung.</p></div>`; return; }
+  const pillOf = f => f === "passend" ? "p-ok" : f === "zu viel" ? "p-fail" : "p-warn";
+  const colOf = b => b === "optimal" ? "var(--ok)" : b === "hoch" ? "var(--accent)" : b === "zu viel" ? "var(--fail)" : "var(--line)";
+  const trendPill = t => t === "Fortschritt" ? "p-ok" : t === "Rückgang" ? "p-fail" : t === "gleich" ? "p-warn" : "p-na";
+  $("kraft").innerHTML = K.map((k, i) => {
+    const a = k.aktivitaet || {};
+    const musc = k.muskeln.filter(m => m.saetze_heute >= 1).map(m =>
+      `<div class="row"><span>${esc(m.muskel)}</span><span class="bar2"><i style="width:${Math.min(100, m.saetze_heute/12*100)}%;background:${colOf(m.bewertung_heute)}"></i></span><span class="num">${esc(h1(m.saetze_heute))}</span></div>`).join("");
+    const ex = k.uebungen.map(u =>
+      `<div class="kr-u"><div class="kr-uh"><span>${esc(u.uebung)}</span><span class="pill ${trendPill(u.trend)}">${esc(u.trend)}</span></div>
+       <div class="kr-s">${u.saetze.map(x => `<span>${esc(x)}</span>`).join("")}</div>
+       <div class="n">Nächstes Mal: ${esc(u.naechstes_mal)}</div></div>`).join("");
+    return `<div class="card"><div class="kr-head"><h3>Krafttraining · ${esc(dLab(a.start || k.datum))} ${esc((a.start || "").slice(11,16))}</h3><span class="pill ${pillOf(k.fazit)}">${esc(k.fazit)}</span></div>
+      <p class="sub" style="margin-top:6px">${esc(k.begruendung)}</p>
+      <div class="kv"><div>Harte Sätze<b>${esc(k.harte_saetze)}</b></div><div>Im Bereich 6–10 Wdh.<b>${esc(k.wdh_im_zielbereich)}</b></div>
+        <div>Fortschritt / Rückgang<b>${esc(k.uebungen_fortschritt)} / ${esc(k.uebungen_rueckgang)}</b></div><div>Dauer<b>${esc(a.dauer_min ?? "–")} min</b></div></div>
+      <h3 style="margin-top:14px">Harte Sätze pro Muskel</h3>${musc}
+      <p class="sub" style="margin-top:4px">Grün 2–6 Sätze optimal · Orange 7–10 an der Grenze · Rot über 10. Hilfsmuskeln zählen halb.</p>
+      ${k.hinweise.length ? `<h3 style="margin-top:14px">Hinweise</h3><ul class="todo">${k.hinweise.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
+      <details class="kr-ex"${i === 0 ? " open" : ""}><summary>Übungen und nächstes Mal</summary>${ex}</details></div>`;
+  }).join("");
 }
 
 /* ---------- Grafiken ---------- */
@@ -422,7 +456,8 @@ function renderGoals() {
   out.push(goal("Muskelaufbau", mSt,
     (r.recoveryMin||0) > 60 ? `Nächste harte Krafteinheit ab ${fmtDT(ready)}` : "Erholt: eine harte Krafteinheit passt jetzt",
     [["Krafteinheiten 7 Tage", `${wk.length} von 2–4`], ["Letzte Einheit", last ? `vor ${sinceH} h` : "–"], ["Belastung letzte", last ? Math.round(last.load) : "–"], ["Schlaf Ø 3 Nächte", h1(avg(N.slice(-3).map(n=>n.sec/3600))) + " h"]],
-    `Muskeln wachsen in der Erholung. Für Aufbau zählen 2–4 Krafteinheiten pro Woche mit 48 h Pause pro Muskelgruppe und genug Schlaf. Gewichte, Wiederholungen und Eiweiss sieht die Uhr nicht. Dafür bräuchte es Hevy.`));
+    (D.kraft && D.kraft.length ? `Letzte ausgewertete Einheit: ${D.kraft[0].fazit}. ` : "") +
+    `Muskeln wachsen in der Erholung. Für Aufbau zählen 2–4 Krafteinheiten pro Woche mit 48 h Pause pro Muskelgruppe und genug Schlaf. Details zu Sätzen und Fortschritt stehen unter Training.`));
 
   /* Erholung und Schlaf */
   const def = avg(N.map(n => D.needH - n.sec/3600)), dp = avg(N.map(dpOf)), lowDeep = N.filter(n => dpOf(n) < 16).length;
@@ -472,7 +507,7 @@ function renderStand(live, at) {
   s.className = "stand" + (live ? " live" : "");
   s.innerHTML = `${live ? "Live" : "Stand"} <b>${esc(t.getDate() + "." + (t.getMonth()+1) + ". " + String(t.getHours()).padStart(2,"0") + ":" + String(t.getMinutes()).padStart(2,"0"))}</b>`;
 }
-function renderAll() { renderToday(); renderGoals(); renderSleep(); renderRecovery(); renderActs(); drawAll(); renderInsights(); }
+function renderAll() { renderToday(); renderGoals(); renderSleep(); renderRecovery(); renderKraft(); renderActs(); drawAll(); renderInsights(); }
 
 /* ---------- Daten laden: verschlüsselte Datei vom Server, entschlüsselt nur auf dem Gerät ---------- */
 const KEYSTORE = "venu4-pass", CACHE_CT = "venu4-ct";

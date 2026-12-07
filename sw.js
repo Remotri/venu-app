@@ -1,6 +1,6 @@
 // Offline-Speicher der Venu-4-App. Bei Änderungen an index.html CACHE hochzählen.
 // data.enc wird nie aus dem Cache bedient: die Seite lädt sie selbst und hält eine Kopie im Gerät.
-const CACHE = "venu4-1";
+const CACHE = "venu4-2";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "img/icon-192.png", "img/icon-512.png", "img/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
